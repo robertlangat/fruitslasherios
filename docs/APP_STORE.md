@@ -16,7 +16,7 @@ Everything needed to set up App Store Connect, build a signed IPA, and send it t
 | Price | Free |
 | Promotional text (170) | Four ways to play, 17 juicy fruits, 10 blades to unlock and 30 Pipeline levels. Swipe fast, chain combos and dodge the bombs! |
 | Keywords (100) | `fruit,slice,slicing,swipe,arcade,combo,blade,juice,cut,casual,offline,reflex,bomb,samurai,chop` |
-| Support URL | Your website or the repo: https://github.com/robertlangat/fruitslasherios |
+| Support URL | https://github.com/robertlangat/fruitslasherios/blob/main/SUPPORT.md |
 | Privacy Policy URL | https://github.com/robertlangat/fruitslasherios/blob/main/PRIVACY.md |
 
 > Tip: avoid using other games' names (for example "Fruit Ninja") in the name, subtitle or keywords. Apple rejects listings that use trademarks they don't own.
