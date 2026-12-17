@@ -1,0 +1,82 @@
+name: iOS build and test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: macos-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select newest Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -v -i beta | sort -V | tail -n 1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen >/dev/null
+          xcodegen generate
+
+      - uses: actions/cache@v4
+        with:
+          path: .spm
+          key: spm-${{ hashFiles('project.yml') }}
+          restore-keys: spm-
+
+      - name: Resolve Swift packages
+        run: xcodebuild -resolvePackageDependencies -project FruitSlasher.xcodeproj -scheme FruitSlasher -clonedSourcePackagesDirPath .spm
+
+      - name: Pick an iPhone simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          data = json.load(sys.stdin)["devices"]
+          best = None
+          for runtime, devs in data.items():
+              if "iOS" not in runtime:
+                  continue
+              ver = tuple(int(x) for x in runtime.split("iOS-")[-1].split("-"))
+              for d in devs:
+                  if d["name"].startswith("iPhone") and (best is None or ver > best[0]):
+                      best = (ver, d["udid"], d["name"])
+          print(best[1])
+          ')
+          echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl list devices | grep "$UDID"
+
+      - name: Unit and UI tests (Debug, simulator)
+        run: |
+          set -o pipefail
+          xcodebuild test -project FruitSlasher.xcodeproj -scheme FruitSlasher \
+            -destination "id=$SIM_UDID" -clonedSourcePackagesDirPath .spm \
+            -resultBundlePath TestResults.xcresult CODE_SIGNING_ALLOWED=NO \
+            | tee test.log | grep -E "error:|warning: .*FruitSlasher/|Test Case .*(passed|failed)|Executed|\*\* TEST" || true
+          grep -q "\*\* TEST SUCCEEDED \*\*" test.log
+
+      - name: Release build for device (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild build -project FruitSlasher.xcodeproj -scheme FruitSlasher -configuration Release \
+            -destination "generic/platform=iOS" -clonedSourcePackagesDirPath .spm CODE_SIGNING_ALLOWED=NO \
+            | tee release.log | grep -E "error:|warning: .*FruitSlasher/|\*\* BUILD" || true
+          grep -q "\*\* BUILD SUCCEEDED \*\*" release.log
+
+      - name: Upload logs and test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-test-results
+          path: |
+            TestResults.xcresult
+            test.log
+            release.log

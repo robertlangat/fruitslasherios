@@ -1,0 +1,21 @@
+# Xcode
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xcresult
+.spm/
+.swiftpm/
+# The Xcode project is generated from project.yml (see README); a copy is committed by CI.
+# Signing material and credentials: never commit
+*.p12
+*.cer
+*.mobileprovision
+*.p8
+*.keystore
+ExportOptions.plist
+.env
+# OS / tools
+.DS_Store
+__pycache__/
+*.log
