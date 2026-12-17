@@ -103,6 +103,7 @@ struct ScreenScaffold<Content: View>: View {
         ZStack {
             ThemedBackground(theme: app.progress.theme, dim: 0.5)
             VStack(spacing: 0) {
+              VStack(spacing: 0) {
                 ZStack {
                     TitleText(text: title.uppercased(), size: 26)
                         .padding(.horizontal, 70)
@@ -130,10 +131,35 @@ struct ScreenScaffold<Content: View>: View {
                         .frame(maxWidth: 640)
                         .frame(maxWidth: .infinity)
                 }
+              }
+              .padScaled()
                 if showsBanner { BannerAdView() }
             }
         }
     }
+}
+
+/// Enlarges phone-sized layouts on iPad so menus fill the screen. Never wraps ad views:
+/// banners are kept outside so they are shown at their real size.
+struct PadScaled: ViewModifier {
+    func body(content: Content) -> some View {
+        GeometryReader { geo in
+            let s = PadScaled.factor(geo.size)
+            content
+                .frame(width: geo.size.width / s, height: geo.size.height / s)
+                .scaleEffect(s)
+                .frame(width: geo.size.width, height: geo.size.height)
+        }
+    }
+
+    static func factor(_ size: CGSize) -> CGFloat {
+        guard UIDevice.current.userInterfaceIdiom == .pad, size.width > 0, size.height > 0 else { return 1 }
+        return min(1.6, max(1, min(size.width / 480, size.height / 860)))
+    }
+}
+
+extension View {
+    func padScaled() -> some View { modifier(PadScaled()) }
 }
 
 /// Small confetti burst for new high scores (Canvas + TimelineView, iOS 15+).

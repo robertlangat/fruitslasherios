@@ -64,6 +64,7 @@ struct MainMenuView: View {
         ZStack {
             ThemedBackground(theme: app.progress.theme, dim: 0.35)
             VStack(spacing: 0) {
+              VStack(spacing: 0) {
                 HStack {
                     Spacer()
                     CoinBadge(coins: app.progress.coins)
@@ -114,6 +115,8 @@ struct MainMenuView: View {
                     .frame(maxWidth: 560)
                     .frame(maxWidth: .infinity)
                 }
+              }
+              .padScaled()
                 BannerAdView()
             }
         }

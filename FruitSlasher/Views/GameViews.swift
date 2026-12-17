@@ -13,7 +13,7 @@ struct GameView: View {
             SpriteView(scene: session.scene, preferredFramesPerSecond: 60, options: [.ignoresSiblingOrder])
                 .ignoresSafeArea()
                 .accessibilityIdentifier("gameScene")
-            hud
+            hud.padScaled()
             if session.isPaused { pauseMenu }
         }
         .statusBarHidden(true)
@@ -131,6 +131,7 @@ struct GameView: View {
             .background(RoundedRectangle(cornerRadius: 26).fill(Brand.night.opacity(0.96)))
             .overlay(RoundedRectangle(cornerRadius: 26).stroke(Brand.ink, lineWidth: 3))
             .padding(24)
+            .padScaled()
         }
         .transition(.opacity)
     }
@@ -210,6 +211,7 @@ struct ResultsView: View {
                     .frame(maxWidth: 520)
                     .frame(maxWidth: .infinity)
                 }
+                .padScaled()
                 BannerAdView()
             }
         }

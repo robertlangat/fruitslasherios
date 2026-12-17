@@ -41,6 +41,22 @@ final class FruitSlasherUITests: XCTestCase {
         XCTAssertTrue(app.buttons["playButton"].waitForExistence(timeout: 10))
     }
 
+    /// One Shot ends on the first missed fruit; the results screen must appear and lead back to the menu.
+    func testGameOverShowsResults() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-uitesting"]
+        app.launch()
+        XCTAssertTrue(app.buttons["modesButton"].waitForExistence(timeout: 20))
+        app.buttons["modesButton"].tap()
+        XCTAssertTrue(app.buttons["mode_oneShot"].waitForExistence(timeout: 5))
+        app.buttons["mode_oneShot"].tap()
+        XCTAssertTrue(app.buttons["pauseButton"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["playAgainButton"].waitForExistence(timeout: 45), "results screen expected after game over")
+        XCTAssertTrue(app.staticTexts["finalScore"].exists)
+        app.buttons["resultsMenuButton"].tap()
+        XCTAssertTrue(app.buttons["playButton"].waitForExistence(timeout: 10))
+    }
+
     func testModeSelectionShowsAllModes() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-uitesting"]

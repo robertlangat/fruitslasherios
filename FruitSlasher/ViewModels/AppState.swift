@@ -6,7 +6,9 @@ final class AppState: ObservableObject {
         case splash, menu, modes, pipelineLevels, highScores, blades, themes, achievements, settings, howTo, privacy, game, results
     }
 
-    @Published var route: Route = .splash
+    @Published var route: Route = .splash {
+        didSet { if route != oldValue { NSLog("[Flow] route %@ -> %@", "\(oldValue)", "\(route)") } }
+    }
     @Published var progress: PlayerProgress {
         didSet {
             store.save(progress)
@@ -100,6 +102,7 @@ final class AppState: ObservableObject {
     }
 
     private func finish(_ s: GameSession) {
+        NSLog("[Flow] finish mode=%@ route=%@", s.mode.rawValue, "\(route)")
         let engine = s.scene.engine!
         var p = progress
         let score = engine.score.score
@@ -154,6 +157,7 @@ final class AppState: ObservableObject {
     }
 
     func quitGame() {
+        NSLog("[Flow] quitGame")
         session?.stop()
         session = nil
         UIApplication.shared.isIdleTimerDisabled = false
