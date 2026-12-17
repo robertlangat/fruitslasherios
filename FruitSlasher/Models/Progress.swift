@@ -11,7 +11,7 @@ enum Achievement: String, CaseIterable, Codable, Identifiable {
         switch self {
         case .firstSlice: return "First Cut"
         case .slice100: return "Fruit Fan"
-        case .slice1000: return "Fruit Ninja-in-Training"
+        case .slice1000: return "Slicer in Training"
         case .slice10000: return "Orchard Destroyer"
         case .combo5: return "Combo Artist"
         case .score500: return "High Scorer"

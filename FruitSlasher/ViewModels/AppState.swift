@@ -41,6 +41,8 @@ final class AppState: ObservableObject {
         d.coins = 2480
         d.highScores = ["classic": 312, "time": 40, "pipeline": 188, "oneShot": 96]
         d.bestCombos = ["classic": 6, "time": 5, "pipeline": 4, "oneShot": 3]
+        d.bestScoreEver = 312
+        d.bestComboEver = 6
         d.totalFruitsSliced = 1834
         d.gamesPlayed = 57
         d.unlockedBlades = ["classic", "fire", "ice", "lightning", "rainbow"]
