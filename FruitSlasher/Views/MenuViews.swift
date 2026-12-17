@@ -125,6 +125,7 @@ struct MainMenuView: View {
             Label(title, systemImage: icon).font(Brand.display(14)).lineLimit(1).minimumScaleFactor(0.7)
         }
         .buttonStyle(ArcadeButtonStyle(height: 52))
+        .accessibilityIdentifier("menu_" + title.lowercased().replacingOccurrences(of: " ", with: "_"))
     }
 }
 

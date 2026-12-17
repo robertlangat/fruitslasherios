@@ -7,6 +7,8 @@ final class TimeMode: WaveRules {
     static let bombPenalty: TimeInterval = 5
     static let timeFruitBonus: TimeInterval = 10
     static let warningSeconds = 10
+    /// Shorter rounds for automated screenshot runs only.
+    static var durationOverride: TimeInterval?
 
     init() {
         super.init(mode: .time, curve: DifficultyCurve(
@@ -14,5 +16,5 @@ final class TimeMode: WaveRules {
             fruitsStart: 2...4, fruitsEnd: 4...7, bombChance: 0.15...0.35, maxBombs: 2, powerUpChance: 0.16))
     }
 
-    override var timeLimit: TimeInterval? { Self.duration }
+    override var timeLimit: TimeInterval? { Self.durationOverride ?? Self.duration }
 }

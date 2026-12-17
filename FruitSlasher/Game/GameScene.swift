@@ -13,6 +13,13 @@ final class GameScene: SKScene {
     let blade: BladeType
     let theme: ThemeType
     var screenShake = true
+    /// Demo autopilot used only for automated App Store screenshots (`-screenshots`).
+    var autopilot = false
+    private var autoTimer: TimeInterval = 0.9
+    private var autoPath: [CGPoint] = []
+    private var autoTime: TimeInterval = 0
+    private var autoSwipe: Swipe?
+    private var autoLast = CGPoint.zero
     weak var gameDelegate: GameSceneDelegate?
 
     private(set) var engine: GameEngine!
@@ -189,6 +196,8 @@ final class GameScene: SKScene {
             return true
         }
 
+        if autopilot && !engine.isOver { runAutopilot(realDt) }
+
         if engine.isOver {
             if finishTimer < 0 { finishTimer = 1.3 }
             finishTimer -= realDt
@@ -321,6 +330,49 @@ final class GameScene: SKScene {
             recycle(obj)
             if engine.isOver { break }
         }
+    }
+
+    // MARK: autopilot (screenshots only)
+
+    private func runAutopilot(_ dt: TimeInterval) {
+        if let s = autoSwipe {
+            autoTime += dt
+            let k = min(1, autoTime / 0.2)
+            let seg = k * Double(autoPath.count - 1)
+            let i = min(autoPath.count - 2, Int(seg))
+            let a = autoPath[i], b = autoPath[i + 1]
+            let f = CGFloat(seg - Double(i))
+            let p = CGPoint(x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f)
+            s.blade.add(p, time: lastTime)
+            checkSlices(from: autoLast, to: p, speed: 3000, swipe: s)
+            autoLast = p
+            if k >= 1 {
+                s.blade.end(now: lastTime)
+                endingBlades.append(s.blade)
+                if s.fruits > 0 { engine.swipeEnded(fruitCount: s.fruits) }
+                autoSwipe = nil
+            }
+            return
+        }
+        autoTimer -= dt
+        guard autoTimer <= 0 else { return }
+        autoTimer = 0.5
+        let targets = objects.filter { o in
+            guard o.launched, !o.done, !o.sliced else { return false }
+            if case .bomb = o.kind { return false }
+            return o.position.y > size.height * 0.3 && o.position.y < size.height * 0.9 && abs(o.velocity.dy) < size.height * 0.9
+        }.sorted { $0.position.x < $1.position.x }.prefix(4)
+        guard let first = targets.first, let last = targets.last else { return }
+        let start = CGPoint(x: first.position.x - 90 * uiScale, y: first.position.y - 40 * uiScale)
+        let end = CGPoint(x: last.position.x + 90 * uiScale, y: last.position.y + 40 * uiScale)
+        autoPath = [start] + targets.map { $0.position } + [end]
+        if autoPath.count < 2 { return }
+        autoTime = 0
+        autoLast = start
+        let blade = BladeNode(type: self.blade, scale: uiScale, particleTarget: fxLayer)
+        bladeLayer.addChild(blade)
+        blade.add(start, time: lastTime)
+        autoSwipe = Swipe(blade: blade, last: start, lastTime: lastTime)
     }
 
     // MARK: effects

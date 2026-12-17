@@ -1,0 +1,82 @@
+name: App Store screenshots
+
+# Runs the real app on iPhone 6.9" and iPad 13" simulators with a demo autopilot and
+# publishes the screenshots to the "app-store-screenshots" GitHub release.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  screenshots:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select newest Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -v -i beta | sort -V | tail -n 1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+      - name: Generate project
+        run: |
+          brew install xcodegen >/dev/null
+          xcodegen generate
+      - uses: actions/cache@v4
+        with:
+          path: .spm
+          key: spm-${{ hashFiles('project.yml') }}
+          restore-keys: spm-
+      - name: Capture on iPhone and iPad
+        run: |
+          set -o pipefail
+          python3 - <<'PY' > devices.txt
+          import json, subprocess
+          data = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))["devices"]
+          def best(pred):
+              found = None
+              for rt, devs in data.items():
+                  if "iOS" not in rt:
+                      continue
+                  ver = tuple(int(x) for x in rt.split("iOS-")[-1].split("-"))
+                  for d in devs:
+                      if pred(d["name"]) and (found is None or ver > found[0]):
+                          found = (ver, d["udid"], d["name"])
+              return found
+          for key, pred in (("iphone", lambda n: n.startswith("iPhone") and "Pro Max" in n),
+                            ("ipad", lambda n: n.startswith("iPad Pro") and "13" in n)):
+              b = best(pred)
+              if b:
+                  print(key, b[1], b[2].replace(" ", "_"))
+          PY
+          cat devices.txt
+          mkdir -p shots
+          while read KIND UDID NAME; do
+            SCREENSHOTS=1 TEST_RUNNER_SCREENSHOTS=1 xcodebuild test -project FruitSlasher.xcodeproj -scheme FruitSlasher \
+              -destination "id=$UDID" -clonedSourcePackagesDirPath .spm CODE_SIGNING_ALLOWED=NO \
+              -only-testing:FruitSlasherUITests/AppStoreScreenshots -resultBundlePath "$KIND.xcresult" \
+              | grep -E "error:|Test Case|\*\* TEST" || true
+            mkdir -p "raw_$KIND"
+            xcrun xcresulttool export attachments --path "$KIND.xcresult" --output-path "raw_$KIND" || true
+            python3 - "$KIND" <<'PY'
+          import json, os, shutil, sys
+          kind = sys.argv[1]
+          folder = f"raw_{kind}"
+          manifest = json.load(open(os.path.join(folder, "manifest.json")))
+          for test in manifest:
+              for a in test.get("attachments", []):
+                  name = a.get("suggestedHumanReadableName", a["exportedFileName"]).split("_0_")[0]
+                  shutil.copy(os.path.join(folder, a["exportedFileName"]), os.path.join("shots", f"{kind}_{name}.png"))
+          PY
+          done < devices.txt
+          ls -la shots
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-store-screenshots
+          name: App Store screenshots (latest)
+          body: "Screenshots of the real app captured on iPhone 6.9-inch and iPad 13-inch simulators."
+          prerelease: true
+          make_latest: false
+          files: shots/*.png

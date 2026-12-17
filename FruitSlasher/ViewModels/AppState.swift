@@ -24,7 +24,34 @@ final class AppState: ObservableObject {
     init(store: ProgressStore = ProgressStore()) {
         self.store = store
         progress = store.load()
+        if AppState.screenshotMode {
+            progress = AppState.demoProgress(keepingSettingsOf: progress)
+            TimeMode.durationOverride = 14
+        }
         applySettings()
+    }
+
+    static var screenshotMode: Bool { ProcessInfo.processInfo.arguments.contains("-screenshots") }
+
+    /// Populated progress for automated App Store screenshots.
+    static func demoProgress(keepingSettingsOf p: PlayerProgress) -> PlayerProgress {
+        var d = PlayerProgress()
+        d.musicOn = false
+        d.soundOn = false
+        d.coins = 2480
+        d.highScores = ["classic": 312, "time": 40, "pipeline": 188, "oneShot": 96]
+        d.bestCombos = ["classic": 6, "time": 5, "pipeline": 4, "oneShot": 3]
+        d.totalFruitsSliced = 1834
+        d.gamesPlayed = 57
+        d.unlockedBlades = ["classic", "fire", "ice", "lightning", "rainbow"]
+        d.selectedBlade = "fire"
+        d.unlockedThemes = ["tropical", "sunset", "neon", "bamboo"]
+        d.selectedTheme = "tropical"
+        d.pipelineUnlocked = 9
+        d.pipelineCompleted = Set(1...8)
+        for l in 1...8 { d.pipelineStars[String(l)] = l % 3 + 1 }
+        _ = d.refreshAchievements()
+        return d
     }
 
     func applySettings() {
@@ -61,6 +88,7 @@ final class AppState: ObservableObject {
         let s = GameSession(mode: mode, level: lvl, best: progress.highScore(mode), blade: progress.blade,
                             theme: progress.theme, shake: progress.screenShakeOn)
         s.onFinished = { [weak self] session in self?.finish(session) }
+        s.scene.autopilot = AppState.screenshotMode
         session = s
         result = nil
         UIApplication.shared.isIdleTimerDisabled = true
