@@ -59,7 +59,9 @@ final class AppStoreScreenshots: XCTestCase {
         app.buttons["mode_time"].tap()
         sleep(6)
         snap("07_time_mode")
-        XCTAssertTrue(app.buttons["playAgainButton"].waitForExistence(timeout: 40))
+        if !app.buttons["playAgainButton"].waitForExistence(timeout: 40) {
+            XCTFail("results screen missing; flow: \(app.staticTexts["flowLog"].label)")
+        }
         sleep(2)
         snap("08_new_high_score")
     }

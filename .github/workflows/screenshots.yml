@@ -72,6 +72,8 @@ jobs:
           for test in manifest:
               for a in test.get("attachments", []):
                   name = a.get("suggestedHumanReadableName", a["exportedFileName"]).split("_0_")[0]
+                  if not (len(name) > 3 and name[:2].isdigit() and name[2] == "_"):
+                      continue
                   shutil.copy(os.path.join(folder, a["exportedFileName"]), os.path.join("shots", f"{kind}_{name}.png"))
           PY
           done < devices.txt

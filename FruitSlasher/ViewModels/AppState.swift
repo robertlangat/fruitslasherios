@@ -7,7 +7,25 @@ final class AppState: ObservableObject {
     }
 
     @Published var route: Route = .splash {
-        didSet { if route != oldValue { NSLog("[Flow] route %@ -> %@", "\(oldValue)", "\(route)") } }
+        didSet {
+            guard route != oldValue else { return }
+            NSLog("[Flow] route %@ -> %@", "\(oldValue)", "\(route)")
+            if AppState.uiTesting {
+                let callers = Thread.callStackSymbols.dropFirst(1).prefix(6)
+                    .map { $0.split(separator: " ").dropFirst(3).prefix(1).joined() }
+                    .filter { !$0.isEmpty }
+                    .joined(separator: "<")
+                flow("\(oldValue)->\(route) by \(callers)")
+            }
+        }
+    }
+    /// Recent navigation events, exposed to UI tests only (see RootView).
+    @Published private(set) var flowLog: [String] = []
+    static let uiTesting = ProcessInfo.processInfo.arguments.contains("-uitesting")
+    func flow(_ event: String) {
+        guard AppState.uiTesting else { return }
+        flowLog.append(event)
+        if flowLog.count > 12 { flowLog.removeFirst(flowLog.count - 12) }
     }
     @Published var progress: PlayerProgress {
         didSet {
@@ -103,6 +121,7 @@ final class AppState: ObservableObject {
 
     private func finish(_ s: GameSession) {
         NSLog("[Flow] finish mode=%@ route=%@", s.mode.rawValue, "\(route)")
+        flow("finish \(s.mode.rawValue) at \(route)")
         let engine = s.scene.engine!
         var p = progress
         let score = engine.score.score
@@ -159,6 +178,7 @@ final class AppState: ObservableObject {
 
     func quitGame() {
         NSLog("[Flow] quitGame")
+        flow("quitGame")
         session?.stop()
         session = nil
         UIApplication.shared.isIdleTimerDisabled = false

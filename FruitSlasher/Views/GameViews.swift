@@ -275,6 +275,16 @@ struct RootView: View {
                 if let r = app.result { ResultsView(result: r) } else { let _ = NSLog("[Flow] results route without result"); MainMenuView() }
             }
         }
+        .overlay(alignment: .bottomLeading) {
+            if AppState.uiTesting {
+                // Invisible navigation trace read by UI tests when a screen is missing.
+                Text(app.flowLog.joined(separator: " | "))
+                    .font(.system(size: 1))
+                    .opacity(0.02)
+                    .allowsHitTesting(false)
+                    .accessibilityIdentifier("flowLog")
+            }
+        }
         .transition(.opacity)
         .preferredColorScheme(.dark)
     }

@@ -51,7 +51,9 @@ final class FruitSlasherUITests: XCTestCase {
         XCTAssertTrue(app.buttons["mode_oneShot"].waitForExistence(timeout: 5))
         app.buttons["mode_oneShot"].tap()
         XCTAssertTrue(app.buttons["pauseButton"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.buttons["playAgainButton"].waitForExistence(timeout: 45), "results screen expected after game over")
+        if !app.buttons["playAgainButton"].waitForExistence(timeout: 45) {
+            XCTFail("results screen expected after game over; flow: \(app.staticTexts["flowLog"].label)")
+        }
         XCTAssertTrue(app.staticTexts["finalScore"].exists)
         app.buttons["resultsMenuButton"].tap()
         XCTAssertTrue(app.buttons["playButton"].waitForExistence(timeout: 10))
