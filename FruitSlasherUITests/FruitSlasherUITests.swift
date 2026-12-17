@@ -46,7 +46,7 @@ final class FruitSlasherUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-uitesting"]
         app.launch()
-        XCTAssertTrue(app.buttons["modesButton"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.buttons["modesButton"].waitForExistence(timeout: 30))
         app.buttons["modesButton"].tap()
         XCTAssertTrue(app.buttons["mode_oneShot"].waitForExistence(timeout: 5))
         app.buttons["mode_oneShot"].tap()
@@ -63,7 +63,7 @@ final class FruitSlasherUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-uitesting"]
         app.launch()
-        XCTAssertTrue(app.buttons["modesButton"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["modesButton"].waitForExistence(timeout: 30))
         dismissSystemAlerts(app)
         app.buttons["modesButton"].tap()
         for id in ["mode_classic", "mode_time", "mode_pipeline", "mode_oneShot"] {

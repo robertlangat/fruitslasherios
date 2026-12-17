@@ -120,6 +120,10 @@ final class AppState: ObservableObject {
     }
 
     private func finish(_ s: GameSession) {
+        guard s === session, route == .game else {
+            flow("ignored finish \(s.mode.rawValue) at \(route)")
+            return
+        }
         NSLog("[Flow] finish mode=%@ route=%@", s.mode.rawValue, "\(route)")
         flow("finish \(s.mode.rawValue) at \(route)")
         let engine = s.scene.engine!

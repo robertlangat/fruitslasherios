@@ -64,6 +64,7 @@ final class GameScene: SKScene {
     private var endingBlades: [BladeNode] = []
     private var lastTime: TimeInterval = 0
     private var finishTimer: TimeInterval = -1
+    private var reportedFinish = false
     private var slowMo: TimeInterval = 0
     private var didSetup = false
     private var launchSoundCooldown: TimeInterval = 0
@@ -198,11 +199,12 @@ final class GameScene: SKScene {
 
         if autopilot && !engine.isOver { runAutopilot(realDt) }
 
-        if engine.isOver {
+        if engine.isOver && !reportedFinish {
             if finishTimer < 0 { finishTimer = 1.3 }
             finishTimer -= realDt
-            if finishTimer <= 0 && finishTimer > -1000 {
-                finishTimer = -10_000
+            if finishTimer <= 0 {
+                // Report exactly once; the game-over screen takes over from here.
+                reportedFinish = true
                 gameDelegate?.gameSceneDidFinish(self)
             }
         }

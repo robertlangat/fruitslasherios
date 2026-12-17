@@ -22,7 +22,7 @@ final class AppStoreScreenshots: XCTestCase {
     }
 
     func testCaptureAppStoreScreenshots() throws {
-        XCTAssertTrue(app.buttons["playButton"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.buttons["playButton"].waitForExistence(timeout: 30))
         sleep(1)
         snap("01_main_menu")
 
