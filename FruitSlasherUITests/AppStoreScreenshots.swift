@@ -37,9 +37,15 @@ final class AppStoreScreenshots: XCTestCase {
         snap("03_classic_slicing")
         sleep(3)
         snap("04_classic_combo")
-        app.buttons["pauseButton"].tap()
-        XCTAssertTrue(app.buttons["mainMenuButton"].waitForExistence(timeout: 5))
-        app.buttons["mainMenuButton"].tap()
+        if app.buttons["pauseButton"].waitForExistence(timeout: 2) {
+            app.buttons["pauseButton"].tap()
+            XCTAssertTrue(app.buttons["mainMenuButton"].waitForExistence(timeout: 5))
+            app.buttons["mainMenuButton"].tap()
+        } else {
+            // The demo run can lose its lives early; leave via the results screen instead.
+            XCTAssertTrue(app.buttons["resultsMenuButton"].waitForExistence(timeout: 10))
+            app.buttons["resultsMenuButton"].tap()
+        }
 
         XCTAssertTrue(app.buttons["menu_blades"].waitForExistence(timeout: 10))
         app.buttons["menu_blades"].tap()
