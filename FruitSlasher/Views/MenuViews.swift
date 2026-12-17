@@ -120,7 +120,7 @@ struct MainMenuView: View {
                 BannerAdView()
             }
         }
-        .onAppear { bob = true }
+        .onAppear { NSLog("[Flow] MainMenu appear route=%@", "\(app.route)"); bob = true }
     }
 
     private func menuButton(_ title: String, _ icon: String, action: @escaping () -> Void) -> some View {

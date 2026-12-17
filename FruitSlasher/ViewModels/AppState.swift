@@ -127,6 +127,7 @@ final class AppState: ObservableObject {
         session = nil
         UIApplication.shared.isIdleTimerDisabled = false
         withAnimation(.easeInOut(duration: 0.3)) { route = .results }
+        NSLog("[Flow] finish done route=%@ result=%@", "\(route)", result == nil ? "nil" : "set")
     }
 
     /// Leaving Game Over is the one natural break where an interstitial may appear.

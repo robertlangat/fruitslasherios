@@ -10,7 +10,7 @@ on:
         default: macos-latest
 
 concurrency:
-  group: ios-${{ github.ref }}
+  group: ios-${{ github.ref }}-${{ inputs.runner }}
   cancel-in-progress: true
 
 jobs:
@@ -64,7 +64,7 @@ jobs:
           xcodebuild test -project FruitSlasher.xcodeproj -scheme FruitSlasher \
             -destination "id=$SIM_UDID" -clonedSourcePackagesDirPath .spm \
             -resultBundlePath TestResults.xcresult CODE_SIGNING_ALLOWED=NO \
-            | tee test.log | grep -E "error:|warning: .*FruitSlasher/|Test Case .*(passed|failed)|Executed|\*\* TEST" || true
+            | tee test.log | grep -E "\[Flow\]|error:|warning: .*FruitSlasher/|Test Case .*(passed|failed)|Executed|\*\* TEST" || true
           grep -q "\*\* TEST SUCCEEDED \*\*" test.log
 
       - name: Release build for device (unsigned)

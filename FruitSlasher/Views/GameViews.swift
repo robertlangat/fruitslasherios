@@ -215,7 +215,8 @@ struct ResultsView: View {
                 BannerAdView()
             }
         }
-        .onAppear(perform: countUp)
+        .onAppear { NSLog("[Flow] ResultsView appear"); countUp() }
+        .onDisappear { NSLog("[Flow] ResultsView disappear") }
     }
 
     private var title: String {
@@ -269,9 +270,9 @@ struct RootView: View {
             case .howTo: HowToPlayView()
             case .privacy: PrivacyPolicyView()
             case .game:
-                if let s = app.session { GameView(session: s) } else { MainMenuView() }
+                if let s = app.session { GameView(session: s) } else { let _ = NSLog("[Flow] game route without session"); MainMenuView() }
             case .results:
-                if let r = app.result { ResultsView(result: r) } else { MainMenuView() }
+                if let r = app.result { ResultsView(result: r) } else { let _ = NSLog("[Flow] results route without result"); MainMenuView() }
             }
         }
         .transition(.opacity)
