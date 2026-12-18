@@ -1,0 +1,48 @@
+name: Check App Store Connect key
+
+# Manual: confirms the App Store Connect API secrets work and that the app exists,
+# without building or uploading anything.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Query App Store Connect
+        env:
+          KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ISSUER: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+        run: |
+          pip install --quiet pyjwt cryptography requests
+          python3 - <<'PY'
+          import os, time, jwt, requests, sys
+          kid, iss, key = os.environ["KEY_ID"].strip(), os.environ["ISSUER"].strip(), os.environ["PRIVATE_KEY"]
+          if not (kid and key):
+              print("::error::APP_STORE_CONNECT_KEY_ID / APP_STORE_CONNECT_PRIVATE_KEY missing"); sys.exit(1)
+          now = int(time.time())
+          modes = {"team key (issuer)": {"iss": iss, "iat": now, "exp": now + 900, "aud": "appstoreconnect-v1"},
+                   "individual key": {"sub": "user", "iat": now, "exp": now + 900, "aud": "appstoreconnect-v1"}}
+          ok = None
+          for name, claims in modes.items():
+              if name.startswith("team") and not iss:
+                  continue
+              tok = jwt.encode(claims, key, algorithm="ES256", headers={"kid": kid, "typ": "JWT"})
+              r = requests.get("https://api.appstoreconnect.apple.com/v1/apps",
+                               params={"filter[bundleId]": "com.mobitech.fruitslasherios"},
+                               headers={"Authorization": f"Bearer {tok}"}, timeout=30)
+              print(f"{name}: HTTP {r.status_code}")
+              if r.ok:
+                  apps = r.json().get("data", [])
+                  for a in apps:
+                      print(f"  app: {a['attributes']['name']} id={a['id']} bundle={a['attributes']['bundleId']}")
+                  ok = name
+                  break
+              else:
+                  print("  ", r.text[:300])
+          if not ok:
+              print("::error::The API key was rejected in both modes."); sys.exit(1)
+          print(f"RESULT: works as {ok}")
+          PY
