@@ -45,4 +45,17 @@ jobs:
           if not ok:
               print("::error::The API key was rejected in both modes."); sys.exit(1)
           print(f"RESULT: works as {ok}")
+          claims = modes[ok]
+          tok = jwt.encode(claims, key, algorithm="ES256", headers={"kid": kid, "typ": "JWT"})
+          r = requests.get("https://api.appstoreconnect.apple.com/v1/builds",
+                           params={"filter[app]": "6848608329", "sort": "-uploadedDate", "limit": 5,
+                                   "include": "preReleaseVersion"},
+                           headers={"Authorization": f"Bearer {tok}"}, timeout=30)
+          print("builds: HTTP", r.status_code)
+          if r.ok:
+              vers = {i["id"]: i["attributes"].get("version") for i in r.json().get("included", [])}
+              for b in r.json().get("data", []):
+                  at = b["attributes"]
+                  v = vers.get(b["relationships"]["preReleaseVersion"]["data"]["id"], "?") if b["relationships"].get("preReleaseVersion", {}).get("data") else "?"
+                  print(f"  build {v} ({at['version']}) state={at['processingState']} uploaded={at['uploadedDate']} expired={at['expired']}")
           PY
