@@ -114,7 +114,7 @@ Upload the `iphone_*.png` files to **iPhone 6.9" Display** and the `ipad_*.png` 
 
    Each achievement needs a 512×512 or 1024×1024 image. The `icon_*` images in `Assets.xcassets` (`FruitSlasher/Resources/Assets.xcassets`) can be enlarged for this, or use `docs/AppIcon-1024.png`.
 
-6. After the app is live, set `AppLinks.appStoreID` in `FruitSlasher/Services/GameCenterManager.swift` to the numeric Apple ID (App Information → Apple ID). This makes **Share** link to the store page. Until then, Share sends the score text without a store link, and **Rate Us** uses Apple's in-app review prompt.
+6. `AppLinks.appStoreID` is set to the app's Apple ID `6848608329`, so **Share** links to the store page once the app is live.
 
 ---
 

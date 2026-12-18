@@ -72,7 +72,7 @@ final class GameCenterManager: NSObject, ObservableObject, GKGameCenterControlle
 
 /// Store links. Fill in the App Store ID once the app record exists in App Store Connect.
 enum AppLinks {
-    static let appStoreID: String? = nil
+    static let appStoreID: String? = "6848608329"
     static var appStoreURL: URL? {
         appStoreID.flatMap { URL(string: "https://apps.apple.com/app/id\($0)") }
     }
