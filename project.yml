@@ -154,7 +154,7 @@ targets:
         SUPPORTS_MACCATALYST: NO
         # Meta app (developers.facebook.com → App settings). Empty values switch the Meta SDK off.
         FB_APP_ID: "1199726512453367"
-        FB_CLIENT_TOKEN: ""
+        FB_CLIENT_TOKEN: "95f01f598c0db856778d224451e64d26"
     dependencies:
       - package: GoogleMobileAds
       - package: GoogleUserMessagingPlatform
