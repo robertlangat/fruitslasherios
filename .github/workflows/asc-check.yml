@@ -58,4 +58,25 @@ jobs:
                   at = b["attributes"]
                   v = vers.get(b["relationships"]["preReleaseVersion"]["data"]["id"], "?") if b["relationships"].get("preReleaseVersion", {}).get("data") else "?"
                   print(f"  build {v} ({at['version']}) state={at['processingState']} uploaded={at['uploadedDate']} expired={at['expired']}")
+          def get(path, **params):
+              rr = requests.get("https://api.appstoreconnect.apple.com/v1" + path, params=params,
+                                headers={"Authorization": f"Bearer {tok}"}, timeout=30)
+              if not rr.ok:
+                  print(f"  GET {path}: HTTP {rr.status_code} {rr.text[:200]}")
+                  return {}
+              return rr.json()
+          print("versions:")
+          for v in get("/apps/6848608329/appStoreVersions", limit=5, include="build").get("data", []):
+              at = v["attributes"]
+              bd = (v.get("relationships", {}).get("build", {}) or {}).get("data")
+              print(f"  {at['versionString']} state={at.get('appStoreState')} / {at.get('appVersionState')} release={at.get('releaseType')} build={'set' if bd else 'none'} id={v['id']}")
+          print("review submissions:")
+          for rs in get("/reviewSubmissions", **{"filter[app]": "6848608329", "limit": 10}).get("data", []):
+              at = rs["attributes"]
+              items = get(f"/reviewSubmissions/{rs['id']}/items").get("data", [])
+              print(f"  {rs['id']} state={at.get('state')} submitted={at.get('submittedDate')} items={len(items)} " +
+                    ", ".join(f"{i['attributes'].get('state')}" for i in items))
+          info = get("/apps/6848608329/appInfos").get("data", [])
+          for i in info:
+              print(f"  appInfo state={i['attributes'].get('appStoreState') or i['attributes'].get('state')}")
           PY
