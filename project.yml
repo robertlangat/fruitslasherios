@@ -153,7 +153,7 @@ targets:
         OTHER_LDFLAGS: $(inherited) -ObjC
         SUPPORTS_MACCATALYST: NO
         # Meta app (developers.facebook.com → App settings). Empty values switch the Meta SDK off.
-        FB_APP_ID: ""
+        FB_APP_ID: "1199726512453367"
         FB_CLIENT_TOKEN: ""
     dependencies:
       - package: GoogleMobileAds
