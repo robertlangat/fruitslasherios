@@ -21,6 +21,8 @@ final class AdMobManager: ObservableObject {
         guard !started else { return }
         started = true
         ConsentManager.shared.gatherConsent { [weak self] canRequest in
+            // Meta settings must be in place before any ad request (Audience Network bids through AdMob).
+            MetaManager.shared.applyPrivacy(canRequestAds: canRequest)
             guard canRequest else { return }
             self?.startSDK()
         }

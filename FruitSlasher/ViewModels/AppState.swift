@@ -139,6 +139,13 @@ final class AppState: ObservableObject {
         GameCenterManager.shared.submit(score: score, mode: s.mode)
         GameCenterManager.shared.report(progress: p)
         InterstitialAdManager.shared.gameCompleted()
+        let meta = MetaManager.shared
+        meta.log(.gameCompleted(mode: s.mode, score: score, fruits: engine.score.fruitsSliced,
+                                bestCombo: engine.score.bestCombo, newBest: rec.newBest && score > 0))
+        if s.mode == .pipeline && engine.pipelinePassed {
+            meta.log(.levelAchieved(level: s.level, stars: engine.pipelineStars))
+        }
+        achievements.forEach { meta.log(.achievementUnlocked($0)) }
 
         result = GameResult(mode: s.mode, score: score, previousBest: rec.previousBest, isNewBest: rec.newBest && score > 0,
                             fruitsSliced: engine.score.fruitsSliced, bestCombo: engine.score.bestCombo, coinsEarned: rec.coins,
@@ -203,7 +210,8 @@ final class AppState: ObservableObject {
         let wasLocked = !progress.unlockedBlades.contains(blade.rawValue)
         p.selectedBlade = blade.rawValue
         if wasLocked {
-            _ = p.refreshAchievements()
+            MetaManager.shared.log(.coinsSpent(amount: blade.cost, itemType: "blade", itemID: blade.rawValue))
+            p.refreshAchievements().forEach { MetaManager.shared.log(.achievementUnlocked($0)) }
             AudioManager.shared.play(.coin)
         } else {
             AudioManager.shared.play(.click)
@@ -215,7 +223,12 @@ final class AppState: ObservableObject {
     func select(theme: ThemeType) {
         var p = progress
         guard p.buy(theme: theme) else { AudioManager.shared.play(.lifeLost); return }
-        if !progress.unlockedThemes.contains(theme.rawValue) { AudioManager.shared.play(.coin) } else { AudioManager.shared.play(.click) }
+        if !progress.unlockedThemes.contains(theme.rawValue) {
+            MetaManager.shared.log(.coinsSpent(amount: theme.cost, itemType: "theme", itemID: theme.rawValue))
+            AudioManager.shared.play(.coin)
+        } else {
+            AudioManager.shared.play(.click)
+        }
         p.selectedTheme = theme.rawValue
         progress = p
     }

@@ -63,6 +63,10 @@ final class InterstitialAdManager: NSObject, FullScreenContentDelegate {
         preload()
     }
 
+    func adDidRecordImpression(_ ad: FullScreenPresentingAd) {
+        DispatchQueue.main.async { MetaManager.shared.log(.adImpression(format: "interstitial")) }
+    }
+
     func adDidDismissFullScreenContent(_ ad: FullScreenPresentingAd) {
         DispatchQueue.main.async { self.finish() }
     }

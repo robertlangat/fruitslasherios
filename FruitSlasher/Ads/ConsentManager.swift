@@ -53,6 +53,9 @@ final class ConsentManager: ObservableObject {
             } catch {
                 print("[Consent] privacy options: \(error.localizedDescription)")
             }
+            DispatchQueue.main.async {
+                MetaManager.shared.applyPrivacy(canRequestAds: ConsentInformation.shared.canRequestAds)
+            }
         }
     }
 }

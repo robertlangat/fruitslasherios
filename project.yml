@@ -8,10 +8,21 @@ options:
 packages:
   GoogleMobileAds:
     url: https://github.com/googleads/swift-package-manager-google-mobile-ads.git
-    from: 13.0.0
+    from: 13.4.0
   GoogleUserMessagingPlatform:
     url: https://github.com/googleads/swift-package-manager-google-user-messaging-platform.git
     from: 3.0.0
+  # Meta (Facebook) SDK for App Events: install/ad attribution for Facebook & Instagram campaigns.
+  FacebookSDK:
+    url: https://github.com/meta/facebook-ios-sdk
+    from: 19.1.0
+  # Meta Audience Network demand inside AdMob mediation (bidding).
+  MetaAdapter:
+    url: https://github.com/googleads/googleads-mobile-ios-mediation-meta.git
+    exactVersion: 6.22.101
+  FBAudienceNetwork:
+    url: https://github.com/facebook/FBAudienceNetwork.git
+    exactVersion: 6.22.1
 settings:
   base:
     SWIFT_VERSION: "5.0"
@@ -64,6 +75,17 @@ targets:
         GKGameCenterBadgingDisabled: false
         GADApplicationIdentifier: ca-app-pub-8306955081407788~2879574386
         GADDelayAppMeasurementInit: true
+        # Meta SDK. Automatic events and the advertiser ID stay off until consent (see MetaManager).
+        FacebookAppID: $(FB_APP_ID)
+        FacebookClientToken: $(FB_CLIENT_TOKEN)
+        FacebookDisplayName: FruitSlasher
+        FacebookAutoLogAppEventsEnabled: false
+        FacebookAdvertiserIDCollectionEnabled: false
+        FBSDKAutoLogProductImprovementEnabled: false
+        FBSDKAutoLogMetaDataEnabled: false
+        CFBundleURLTypes:
+          - CFBundleURLSchemes:
+              - fb$(FB_APP_ID)
         NSUserTrackingUsageDescription: "FruitSlasher uses this identifier to show you more relevant ads. The game is free and fully playable whatever you choose."
         SKAdNetworkItems:
           - SKAdNetworkIdentifier: cstr6suwn9.skadnetwork
@@ -130,9 +152,18 @@ targets:
         PROVISIONING_PROFILE_SPECIFIER: $(FS_PROFILE)
         OTHER_LDFLAGS: $(inherited) -ObjC
         SUPPORTS_MACCATALYST: NO
+        # Meta app (developers.facebook.com → App settings). Empty values switch the Meta SDK off.
+        FB_APP_ID: ""
+        FB_CLIENT_TOKEN: ""
     dependencies:
       - package: GoogleMobileAds
       - package: GoogleUserMessagingPlatform
+      - package: FacebookSDK
+        product: FacebookCore
+      - package: MetaAdapter
+        product: MetaAdapterTarget
+      - package: FBAudienceNetwork
+        product: FBAudienceNetwork
       - sdk: GameKit.framework
       - sdk: SpriteKit.framework
       - sdk: AppTrackingTransparency.framework

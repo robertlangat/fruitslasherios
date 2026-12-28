@@ -139,6 +139,10 @@ enum PrivacyText {
     • You can change tracking permission in iOS Settings → Privacy & Security → Tracking.
     Google's policy: https://policies.google.com/technologies/partner-sites
 
+    META (FACEBOOK)
+    Some ads may come from Meta Audience Network through AdMob. The app also uses Meta's SDK to measure our ads on Facebook and Instagram: after you answer the consent and tracking prompts, it sends app installs and launches, finished games and scores, levels cleared, achievements, coins spent on blades or themes and ad impressions, with device and app information. Your advertising identifier is included only if you allow tracking.
+    Meta's policy: https://www.facebook.com/privacy/policy
+
     CHILDREN
     The game is not directed at children under 13 and we do not knowingly collect their personal information.
 

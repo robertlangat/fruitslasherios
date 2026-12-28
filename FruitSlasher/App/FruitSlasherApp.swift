@@ -19,6 +19,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         _ = AudioManager.shared            // configures the audio session and preloads sounds
         Sprites.preload {}                 // decode the sprite atlas off the main thread
         UIApplication.shared.isIdleTimerDisabled = false
+        MetaManager.shared.configure(application: application, launchOptions: launchOptions)
         return true
     }
 
