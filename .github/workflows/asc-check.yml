@@ -18,7 +18,7 @@ jobs:
         run: |
           pip install --quiet pyjwt cryptography requests
           python3 - <<'PY'
-          import os, time, jwt, requests, sys
+          import os, time, jwt, requests, sys, json
           kid, iss, key = os.environ["KEY_ID"].strip(), os.environ["ISSUER"].strip(), os.environ["PRIVATE_KEY"]
           if not (kid and key):
               print("::error::APP_STORE_CONNECT_KEY_ID / APP_STORE_CONNECT_PRIVATE_KEY missing"); sys.exit(1)
@@ -76,6 +76,29 @@ jobs:
               items = get(f"/reviewSubmissions/{rs['id']}/items").get("data", [])
               print(f"  {rs['id']} state={at.get('state')} submitted={at.get('submittedDate')} items={len(items)} " +
                     ", ".join(f"{i['attributes'].get('state')}" for i in items))
+          print("1.x details:")
+          vs = get("/apps/6848608329/appStoreVersions", limit=5).get("data", [])
+          if vs:
+              v = vs[0]
+              print("  version", v["attributes"]["versionString"], json.dumps({k: v["attributes"].get(k) for k in ("copyright", "releaseType", "usesIdfa", "downloadable")}))
+              b = get(f"/appStoreVersions/{v['id']}/build").get("data")
+              if b:
+                  print("  attached build:", b["attributes"]["version"], b["attributes"]["processingState"],
+                        "usesNonExemptEncryption=", b["attributes"].get("usesNonExemptEncryption"))
+              for loc in get(f"/appStoreVersions/{v['id']}/appStoreVersionLocalizations").get("data", []):
+                  la = loc["attributes"]
+                  print("  loc", la["locale"], {k: (len(la[k]) if isinstance(la.get(k), str) else la.get(k)) for k in ("description", "keywords", "whatsNew", "promotionalText", "supportUrl", "marketingUrl")})
+                  for ss in get(f"/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets").get("data", []):
+                      n = len(get(f"/appScreenshotSets/{ss['id']}/appScreenshots").get("data", []))
+                      print("    screenshots", ss["attributes"]["screenshotDisplayType"], n)
+              rd = get(f"/appStoreVersions/{v['id']}/appStoreReviewDetail").get("data")
+              print("  review detail:", json.dumps({k: (bool(x) if k != "demoAccountRequired" else x) for k, x in (rd or {}).get("attributes", {}).items()}))
+          for i in get("/apps/6848608329/appInfos").get("data", []):
+              ar = get(f"/appInfos/{i['id']}/ageRatingDeclaration").get("data")
+              missing = [k for k, x in ((ar or {}).get("attributes") or {}).items() if x is None]
+              print("  appInfo", i["attributes"].get("appStoreState") or i["attributes"].get("state"), "age rating unanswered:", missing)
+              pc = get(f"/appInfos/{i['id']}/primaryCategory").get("data")
+              print("    primary category:", pc and pc["id"])
           info = get("/apps/6848608329/appInfos").get("data", [])
           for i in info:
               print(f"  appInfo state={i['attributes'].get('appStoreState') or i['attributes'].get('state')}")
