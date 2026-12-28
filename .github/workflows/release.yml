@@ -10,6 +10,9 @@ name: Signed IPA / TestFlight
 on:
   workflow_dispatch:
     inputs:
+      runner:
+        description: "macOS runner label (use macos-15-intel if Apple Silicon runners are busy)"
+        default: macos-latest
       upload_to_testflight:
         description: "Upload the IPA to App Store Connect / TestFlight"
         type: boolean
@@ -17,7 +20,7 @@ on:
 
 jobs:
   ipa:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
